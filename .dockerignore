@@ -1,0 +1,10 @@
+.git
+.data
+.tmp
+node_modules
+dist
+build
+.strapi
+docs
+.env
+.DS_Store

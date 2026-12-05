@@ -1,8 +1,9 @@
 {
   "name": "Strapi headless CMS",
   "description": "Self-host Strapi in one click: a headless CMS with an admin panel, a REST API and your own Postgres database.",
-  "runtime": "node",
-  "startup": "node start.mjs",
+  "runtime": "docker",
+  "port": 1337,
+  "size": "medium",
   "database": true,
   "mail": false,
   "category": "Websites and forms",
@@ -12,37 +13,43 @@
   "env": [
     {
       "name": "APP_KEYS",
-      "description": "Optional, filled in for you: four random keys, comma-separated, made on the first start and kept in the project's files. They sign sessions.",
-      "secret": true
+      "description": "Made for you at the deploy: a random key that signs sessions.",
+      "secret": true,
+      "generate": true
     },
     {
       "name": "ADMIN_JWT_SECRET",
-      "description": "Optional, filled in for you: signs admin panel sign-ins. Made on the first start and kept in the project's files.",
-      "secret": true
+      "description": "Made for you at the deploy: signs admin panel sign-ins.",
+      "secret": true,
+      "generate": true
     },
     {
       "name": "API_TOKEN_SALT",
-      "description": "Optional, filled in for you: salt for API tokens. Changing it later makes existing API tokens stop working.",
-      "secret": true
+      "description": "Made for you at the deploy: salt for API tokens. Keep it: another salt makes existing API tokens stop working.",
+      "secret": true,
+      "generate": true
     },
     {
       "name": "TRANSFER_TOKEN_SALT",
-      "description": "Optional, filled in for you: salt for transfer tokens (moving content between Strapi projects).",
-      "secret": true
+      "description": "Made for you at the deploy: salt for transfer tokens (moving content between Strapi projects).",
+      "secret": true,
+      "generate": true
     },
     {
       "name": "JWT_SECRET",
-      "description": "Optional, filled in for you: signs sign-ins of your site's users (Users & Permissions).",
-      "secret": true
+      "description": "Made for you at the deploy: signs sign-ins of your site's users (Users & Permissions).",
+      "secret": true,
+      "generate": true
     },
     {
       "name": "ENCRYPTION_KEY",
-      "description": "Optional, filled in for you: encrypts API tokens kept in the database so they can be shown again.",
-      "secret": true
+      "description": "Made for you at the deploy: encrypts API tokens kept in the database so they can be shown again.",
+      "secret": true,
+      "generate": true
     },
     {
       "name": "STORAGE_BUCKET",
-      "description": "Optional. The public Storage bucket for uploads, default uploads. Uploads go to Storage once the project has a bucket; before that, to the project's own files.",
+      "description": "Optional. The public Storage bucket for uploads, default uploads. Create it right after the deploy, before the first upload.",
       "secret": false
     },
     {
@@ -64,9 +71,9 @@
       "Product catalogue or knowledge base served over the API",
       "One CMS for several client websites built by an agency"
     ],
-    "why_built": "People search for how to self-host Strapi because the hosted options get expensive and the self-hosted guides start with a server, Postgres, a process manager, a certificate and somewhere to keep uploaded files. CMO Studio already has HTTPS, Postgres with daily backups and Storage for files, so this template wires Strapi to all of them. You click Deploy, wait for the first build, create the admin account and start writing content. Your content types live in the repository, so your AI agent can add and change them.",
+    "why_built": "People search for how to self-host Strapi because the hosted options get expensive and the self-hosted guides start with a server, Postgres, a process manager, a certificate and somewhere to keep uploaded files. CMO Studio already has HTTPS, Postgres with daily backups and Storage for files, so this template builds Strapi into a container and wires it to all of them. You click Deploy, wait a few minutes while the image is built, create the admin account and start writing content. Your content types live in the repository, so your AI agent can add and change them.",
     "replaces": "A VPS with PM2 and Nginx that you patch yourself; hosted headless CMS plans for small projects.",
-    "limitations": "In production Strapi's Content-Type Builder is read-only: content types are made in code (src/api) by your AI agent or on your laptop with npm run develop, then deployed. The first start builds Strapi and takes about 5 to 10 minutes; later restarts take a minute or two. The build needs about 1.5 GB of memory. Uploads go to the project's own files until you create a public Storage bucket; files uploaded before that stay there. No email sending is set up.",
+    "limitations": "In production Strapi's Content-Type Builder is read-only: content types are made in code (src/api) by your AI agent or on your laptop with npm run develop, then deployed. Uploads go to a public CMO Studio Storage bucket: create it right after the deploy, before the first upload. No email sending is set up.",
     "search_phrases": [
       "self-host strapi",
       "strapi hosting",
@@ -78,9 +85,9 @@
       "host strapi in europe"
     ],
     "after_deploy": [
-      "Open the project's address plus /admin as soon as the start page is gone and create the admin account at once: the first person who opens it becomes the admin.",
-      "Optional: create a public Storage bucket named uploads, so pictures and files go to CMO Studio Storage.",
-      "Ask your AI agent to add your content types in src/api and deploy; the next start builds them in."
+      "Open the project's address plus /admin as soon as the deploy is done and create the admin account at once: the first person who opens it becomes the admin.",
+      "Create a public Storage bucket named uploads for the project before the first upload, so pictures and files go to CMO Studio Storage.",
+      "Ask your AI agent to add your content types in src/api and deploy; the new image builds them in."
     ]
   },
   "i18n": {
@@ -93,13 +100,13 @@
         "Зберігай завантаження в бакеті Storage з назвою uploads"
       ],
       "env": {
-        "APP_KEYS": "Необов'язково, заповнюється саме: чотири випадкові ключі через кому, створюються під час першого запуску і зберігаються у файлах проєкту. Підписують сесії.",
-        "ADMIN_JWT_SECRET": "Необов'язково, заповнюється саме: підписує входи в адмінку. Створюється під час першого запуску і зберігається у файлах проєкту.",
-        "API_TOKEN_SALT": "Необов'язково, заповнюється саме: сіль для API-токенів. Якщо змінити її пізніше, наявні API-токени перестануть працювати.",
-        "TRANSFER_TOKEN_SALT": "Необов'язково, заповнюється саме: сіль для токенів перенесення контенту між проєктами Strapi.",
-        "JWT_SECRET": "Необов'язково, заповнюється саме: підписує входи користувачів вашого сайту (Users & Permissions).",
-        "ENCRYPTION_KEY": "Необов'язково, заповнюється саме: шифрує API-токени в базі, щоб їх можна було показати знову.",
-        "STORAGE_BUCKET": "Необов'язково. Публічний бакет Storage для завантажень, типово uploads. Поки бакета немає, файли зберігаються у файлах проєкту.",
+        "APP_KEYS": "Створюється саме під час запуску: випадковий ключ, що підписує сесії.",
+        "ADMIN_JWT_SECRET": "Створюється саме під час запуску: підписує входи в адмінку.",
+        "API_TOKEN_SALT": "Створюється саме під час запуску: сіль для API-токенів. Не змінюйте її: з іншою сіллю наявні API-токени перестануть працювати.",
+        "TRANSFER_TOKEN_SALT": "Створюється саме під час запуску: сіль для токенів перенесення контенту між проєктами Strapi.",
+        "JWT_SECRET": "Створюється саме під час запуску: підписує входи користувачів вашого сайту (Users & Permissions).",
+        "ENCRYPTION_KEY": "Створюється саме під час запуску: шифрує API-токени в базі, щоб їх можна було показати знову.",
+        "STORAGE_BUCKET": "Необов'язково. Публічний бакет Storage для завантажень, типово uploads. Створіть його одразу після запуску, до першого завантаження.",
         "PUBLIC_URL": "Необов'язково. Ваша адреса для Strapi, наприклад https://cms.yourcompany.com, коли домен уже додано до проєкту. Порожньо: https://<проєкт>.madebycmo.com."
       }
     },
@@ -112,13 +119,13 @@
         "Lagre opplastinger i en Storage-bøtte som heter uploads"
       ],
       "env": {
-        "APP_KEYS": "Valgfritt, fylles ut for deg: fire tilfeldige nøkler, kommaseparert, lages ved første oppstart og lagres i prosjektets filer. Signerer økter.",
-        "ADMIN_JWT_SECRET": "Valgfritt, fylles ut for deg: signerer innlogginger i adminpanelet. Lages ved første oppstart og lagres i prosjektets filer.",
-        "API_TOKEN_SALT": "Valgfritt, fylles ut for deg: salt for API-tokener. Endres den senere, slutter eksisterende API-tokener å virke.",
-        "TRANSFER_TOKEN_SALT": "Valgfritt, fylles ut for deg: salt for overføringstokener (flytte innhold mellom Strapi-prosjekter).",
-        "JWT_SECRET": "Valgfritt, fylles ut for deg: signerer innlogginger for brukerne av nettstedet ditt (Users & Permissions).",
-        "ENCRYPTION_KEY": "Valgfritt, fylles ut for deg: krypterer API-tokener i databasen slik at de kan vises igjen.",
-        "STORAGE_BUCKET": "Valgfritt. Den offentlige Storage-bøtta for opplastinger, standard uploads. Uten bøtte lagres filene i prosjektets egne filer.",
+        "APP_KEYS": "Lages for deg ved publisering: en tilfeldig nøkkel som signerer økter.",
+        "ADMIN_JWT_SECRET": "Lages for deg ved publisering: signerer innlogginger i adminpanelet.",
+        "API_TOKEN_SALT": "Lages for deg ved publisering: salt for API-tokener. Behold den: med et annet salt slutter eksisterende API-tokener å virke.",
+        "TRANSFER_TOKEN_SALT": "Lages for deg ved publisering: salt for overføringstokener (flytte innhold mellom Strapi-prosjekter).",
+        "JWT_SECRET": "Lages for deg ved publisering: signerer innlogginger for brukerne av nettstedet ditt (Users & Permissions).",
+        "ENCRYPTION_KEY": "Lages for deg ved publisering: krypterer API-tokener i databasen slik at de kan vises igjen.",
+        "STORAGE_BUCKET": "Valgfritt. Den offentlige Storage-bøtta for opplastinger, standard uploads. Lag den rett etter publisering, før første opplasting.",
         "PUBLIC_URL": "Valgfritt. Din egen adresse for Strapi, f.eks. https://cms.yourcompany.com, når domenet er lagt til prosjektet. Tom: https://<prosjekt>.madebycmo.com."
       }
     }

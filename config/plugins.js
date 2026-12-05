@@ -22,7 +22,7 @@ const deniedTypes = [
 ];
 
 // Uploads: CMO Studio Storage when the project has a bucket (STORAGE_URL and STORAGE_TOKEN are set),
-// else Strapi's local provider, writing to the project's own files (see config/server.js, dirs.public).
+// else Strapi's local provider, writing into the container (create the bucket before the first upload: see README.md).
 module.exports = ({ env }) => {
   const studio = env('STORAGE_URL') && env('STORAGE_TOKEN') && env('STORAGE_PUBLIC_URL');
   return {

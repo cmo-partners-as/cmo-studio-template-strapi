@@ -10,42 +10,40 @@ Self-host [Strapi](https://strapi.io), the open-source headless CMS, in one clic
 
 ## What you get
 
-- Strapi 5.65.0 (JavaScript project) with Users & Permissions
+- Strapi 5.65.0 (JavaScript project) with Users & Permissions, built into a container image on Node.js 22 and run as a container project
 - Content in your own Postgres database on CMO Studio, with daily backups
 - A starter collection type, **Article** (title, slug, summary, content, cover picture), to rename, change or delete
-- Uploads in CMO Studio Storage once the project has a public bucket, else in the project's own files
-- Secrets (`APP_KEYS`, `ADMIN_JWT_SECRET` and the others) made on the first start and kept in the project's files, unless you set your own
+- Uploads in a public CMO Studio Storage bucket
+- Secrets (`APP_KEYS`, `ADMIN_JWT_SECRET` and the others) made for you at the deploy and kept in the project's settings
 
 ## After the deploy
 
-1. Wait for the first start. It installs Strapi and builds the admin panel: about 5 to 10 minutes; the address shows a "starting" page until then.
+1. Wait for the deploy to finish: CMO Studio installs Strapi, builds the admin panel into the image and starts it, usually within 5 to 10 minutes.
 2. Open `https://<project>.madebycmo.com/admin` and create the admin account at once. The first person who opens a new Strapi becomes its admin.
-3. Optional: create a public Storage bucket named `uploads` for the project (in CMO Studio or by asking your AI agent). From the next restart, pictures and files go there.
+3. Create a public Storage bucket named `uploads` for the project (in CMO Studio or by asking your AI agent) before the first upload. Strapi restarts with the bucket's settings and sends pictures and files there.
 
 ## Change the content types
 
-In production Strapi's Content-Type Builder is read-only: this is how Strapi works, so content types are code. Ask your AI agent to add or change them in `src/api/<name>/content-types/<name>/schema.json` (with its controller, routes and service, like `src/api/article`), or run `npm run develop` on your laptop, build them in the admin panel there and commit the files. Deploy, and the next start builds them in. Strapi changes the database tables by itself.
+In production Strapi's Content-Type Builder is read-only: this is how Strapi works, so content types are code. Ask your AI agent to add or change them in `src/api/<name>/content-types/<name>/schema.json` (with its controller, routes and service, like `src/api/article`), or run `npm run develop` on your laptop, build them in the admin panel there and commit the files. Deploy, and the new image builds them in. Strapi changes the database tables by itself.
 
 ## Settings
 
 | Name | Needed | What it does |
 |---|---|---|
 | `DATABASE_URL` | set by CMO Studio | Postgres connection. Set when the database is linked to the project. |
-| `APP_KEYS`, `ADMIN_JWT_SECRET`, `API_TOKEN_SALT`, `TRANSFER_TOKEN_SALT`, `JWT_SECRET`, `ENCRYPTION_KEY` | no | Strapi's secrets. Empty: made on the first start and kept in the project's files. Set your own only on a new project: changing them later signs everyone out and breaks existing API tokens. |
+| `APP_KEYS`, `ADMIN_JWT_SECRET`, `API_TOKEN_SALT`, `TRANSFER_TOKEN_SALT`, `JWT_SECRET`, `ENCRYPTION_KEY` | set by CMO Studio | Strapi's secrets, made for you at the deploy. Keep them: changing them later signs everyone out and breaks existing API tokens. |
 | `STORAGE_URL`, `STORAGE_TOKEN`, `STORAGE_PUBLIC_URL` | set by CMO Studio | Put in the project when it gets its first Storage bucket. With them, uploads go to Storage. |
 | `STORAGE_BUCKET` | no | The public bucket for uploads. Default `uploads`. |
-| `PUBLIC_URL` | no | Your own address, e.g. `https://cms.yourcompany.com`. Empty: `https://<project>.madebycmo.com`. |
+| `PUBLIC_URL` | no | Your own address, e.g. `https://cms.yourcompany.com`. Empty: `https://<project>.madebycmo.com` (`STUDIO_URL`, set by CMO Studio). |
 
 ## How it works
 
-CMO Studio runs Node.js projects from the deployed package, read-only, and a deploy from GitHub ships the repository as it is. Strapi needs `npm install` and a build of its admin panel, so `start.mjs` does that on the first start of each version of your code:
+`cmo-studio.json` says `"runtime": "docker"`, so CMO Studio builds the `Dockerfile` in this repository and runs it as a container project (port 1337, size medium: 0.5 vCPU and 1 GiB):
 
-1. It answers on the app's port at once with a "starting" page, so the platform sees the app up.
-2. It copies the project to a local folder, installs it from `package-lock.json` and runs `strapi build`.
-3. It keeps one packed copy of the result in the project's files (`/home/data/strapi/cache`). Later starts of the same code unpack it; a deploy that changes the code builds again.
-4. It starts Strapi on the app's port with the public address and the secrets.
+1. A build stage on Node.js 22 (pinned by digest) installs the project from `package-lock.json` and runs `strapi build`.
+2. The final image holds the built project and starts it with `strapi start` on the port CMO Studio routes to.
 
-Uploads go to CMO Studio Storage through the small provider in `providers/strapi-provider-upload-cmo-studio` (a public bucket; the app's server uploads with `STORAGE_TOKEN`, browsers load files from `files.madebycmo.com`). Without a bucket, Strapi's local provider writes to `/home/data/strapi/public/uploads`, which stays across restarts and deploys.
+Uploads go to CMO Studio Storage through the small provider in `providers/strapi-provider-upload-cmo-studio` (a public bucket; the app's server uploads with `STORAGE_TOKEN`, browsers load files from `files.madebycmo.com`).
 
 ## Run it on your laptop
 
@@ -56,13 +54,12 @@ npm install
 DATABASE_URL=postgres://user:pw@localhost:5432/strapi npm run develop
 ```
 
-`npm run develop` needs the secrets in a `.env` file (see Strapi's `.env.example`). `node start.mjs` runs it the way CMO Studio does, secrets included.
+`npm run develop` needs the secrets in a `.env` file (see `.env.example`). With Docker you can also run it the way CMO Studio does: `docker build -t strapi-studio .`, then `docker run` with `DATABASE_URL` and the secrets.
 
 ## Limits
 
 - The Content-Type Builder is read-only in production (see above).
-- The first start of each new version builds Strapi: about 5 to 10 minutes and about 1.5 GB of memory.
-- Files uploaded before the Storage bucket existed stay in the project's own files.
+- Uploads need the Storage bucket: create it before the first upload.
 - No email provider is set up, so Strapi cannot send password-reset emails yet.
 
 ## Licence

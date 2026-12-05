@@ -4,9 +4,9 @@
   "private": true,
   "description": "Strapi on CMO Studio: a headless CMS with your own Postgres database.",
   "scripts": {
-    "start": "node start.mjs",
+    "start": "strapi start",
     "develop": "strapi develop",
-    "build": "echo \"Built on the server at the first start (start.mjs). On your laptop: npx strapi build\"",
+    "build": "strapi build",
     "strapi": "strapi",
     "upgrade": "npx @strapi/upgrade latest",
     "upgrade:dry": "npx @strapi/upgrade latest --dry"
