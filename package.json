@@ -1,0 +1,27 @@
+{
+  "name": "cmo-studio-template-strapi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Strapi on CMO Studio: a headless CMS with your own Postgres database.",
+  "scripts": {
+    "start": "node start.mjs",
+    "develop": "strapi develop",
+    "build": "echo \"Built on the server at the first start (start.mjs). On your laptop: npx strapi build\"",
+    "strapi": "strapi",
+    "upgrade": "npx @strapi/upgrade latest",
+    "upgrade:dry": "npx @strapi/upgrade latest --dry"
+  },
+  "dependencies": {
+    "@strapi/plugin-users-permissions": "5.65.0",
+    "@strapi/strapi": "5.65.0",
+    "pg": "8.20.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.30.6",
+    "strapi-provider-upload-cmo-studio": "file:providers/strapi-provider-upload-cmo-studio",
+    "styled-components": "6.7.0"
+  },
+  "engines": {
+    "node": ">=22.0.0 <=26.x.x"
+  }
+}

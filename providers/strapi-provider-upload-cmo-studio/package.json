@@ -1,0 +1,8 @@
+{
+  "name": "strapi-provider-upload-cmo-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Strapi upload provider for CMO Studio Storage (public bucket).",
+  "main": "index.js",
+  "license": "MIT"
+}

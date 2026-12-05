@@ -1,0 +1,20 @@
+{
+  "kind": "collectionType",
+  "collectionName": "articles",
+  "info": {
+    "singularName": "article",
+    "pluralName": "articles",
+    "displayName": "Article",
+    "description": "A starter content type: rename it, change it or add your own next to it."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "title": { "type": "string", "required": true },
+    "slug": { "type": "uid", "targetField": "title" },
+    "summary": { "type": "text" },
+    "content": { "type": "blocks" },
+    "cover": { "type": "media", "multiple": false, "allowedTypes": ["images"] }
+  }
+}
