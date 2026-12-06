@@ -15,11 +15,12 @@ Self-host [Strapi](https://strapi.io), the open-source headless CMS, in one clic
 - A starter collection type, **Article** (title, slug, summary, content, cover picture), to rename, change or delete
 - Uploads in a public CMO Studio Storage bucket
 - Secrets (`APP_KEYS`, `ADMIN_JWT_SECRET` and the others) made for you at the deploy and kept in the project's settings
+- The first admin made at the first start from `ADMIN_EMAIL` and `ADMIN_PASSWORD`, so a new Strapi is never open to whoever finds it first
 
 ## After the deploy
 
 1. Wait for the deploy to finish: CMO Studio installs Strapi, builds the admin panel into the image and starts it, usually within 5 to 10 minutes.
-2. Open `https://<project>.madebycmo.com/admin` and create the admin account at once. The first person who opens a new Strapi becomes its admin.
+2. Open `https://<project>.madebycmo.com/admin` and sign in. The email is `ADMIN_EMAIL` (empty: `admin@<project>.madebycmo.com`) and the password is in the project's Variables: `ADMIN_PASSWORD`. Change both later in Strapi, under your profile.
 3. Create a public Storage bucket named `uploads` for the project (in CMO Studio or by asking your AI agent) before the first upload. Strapi restarts with the bucket's settings and sends pictures and files there.
 
 ## Change the content types
@@ -32,6 +33,8 @@ In production Strapi's Content-Type Builder is read-only: this is how Strapi wor
 |---|---|---|
 | `DATABASE_URL` | set by CMO Studio | Postgres connection. Set when the database is linked to the project. |
 | `APP_KEYS`, `ADMIN_JWT_SECRET`, `API_TOKEN_SALT`, `TRANSFER_TOKEN_SALT`, `JWT_SECRET`, `ENCRYPTION_KEY` | set by CMO Studio | Strapi's secrets, made for you at the deploy. Keep them: changing them later signs everyone out and breaks existing API tokens. |
+| `ADMIN_PASSWORD` | set by CMO Studio | The first admin's password, used when Strapi creates the first admin at its first start. Made for you at the deploy. |
+| `ADMIN_EMAIL` | no | The first admin's email, used at the first start. Empty: `admin@<project>.madebycmo.com`. |
 | `STORAGE_URL`, `STORAGE_TOKEN`, `STORAGE_PUBLIC_URL` | set by CMO Studio | Put in the project when it gets its first Storage bucket. With them, uploads go to Storage. |
 | `STORAGE_BUCKET` | no | The public bucket for uploads. Default `uploads`. |
 | `PUBLIC_URL` | no | Your own address, e.g. `https://cms.yourcompany.com`. Empty: `https://<project>.madebycmo.com` (`STUDIO_URL`, set by CMO Studio). |
@@ -42,6 +45,7 @@ In production Strapi's Content-Type Builder is read-only: this is how Strapi wor
 
 1. A build stage on Node.js 22 (pinned by digest) installs the project from `package-lock.json` and runs `strapi build`.
 2. The final image holds the built project and starts it with `strapi start` on the port CMO Studio routes to.
+3. Before Strapi listens, the app's bootstrap (`src/index.js`) runs `studio/first-admin.js`: while there is no admin user yet, it creates the first super admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD` with Strapi's own `createFirstAdmin`, the call behind the registration page. Once an admin exists it does nothing. In production without `ADMIN_PASSWORD` and without an admin, Strapi does not start.
 
 Uploads go to CMO Studio Storage through the small provider in `providers/strapi-provider-upload-cmo-studio` (a public bucket; the app's server uploads with `STORAGE_TOKEN`, browsers load files from `files.madebycmo.com`).
 
@@ -54,7 +58,7 @@ npm install
 DATABASE_URL=postgres://user:pw@localhost:5432/strapi npm run develop
 ```
 
-`npm run develop` needs the secrets in a `.env` file (see `.env.example`). With Docker you can also run it the way CMO Studio does: `docker build -t strapi-studio .`, then `docker run` with `DATABASE_URL` and the secrets.
+`npm run develop` needs the secrets in a `.env` file (see `.env.example`); with `ADMIN_EMAIL` and `ADMIN_PASSWORD` there, the first admin is made at the start, otherwise you register it at `/admin` as usual. With Docker you can also run it the way CMO Studio does: `docker build -t strapi-studio .`, then `docker run` with `DATABASE_URL` and the secrets.
 
 ## Limits
 

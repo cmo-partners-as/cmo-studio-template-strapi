@@ -1,5 +1,7 @@
 'use strict';
 
+const ensureFirstAdmin = require('../studio/first-admin');
+
 module.exports = {
   /**
    * An asynchronous register function that runs before
@@ -16,5 +18,8 @@ module.exports = {
    * This gives you an opportunity to set up your data model,
    * run jobs, or perform some special logic.
    */
-  bootstrap(/*{ strapi }*/) {},
+  async bootstrap({ strapi }) {
+    // CMO Studio: create the first admin from ADMIN_EMAIL and ADMIN_PASSWORD before Strapi listens (studio/first-admin.js).
+    await ensureFirstAdmin(strapi);
+  },
 };

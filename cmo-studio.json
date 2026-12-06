@@ -48,6 +48,17 @@
       "generate": true
     },
     {
+      "name": "ADMIN_PASSWORD",
+      "description": "Made for you at the deploy: the password of the first admin, whom Strapi creates at its first start, so nobody else can register as admin. Change it later in Strapi.",
+      "secret": true,
+      "generate": true
+    },
+    {
+      "name": "ADMIN_EMAIL",
+      "description": "Optional. The email of the first admin, made at the first start. Empty: admin@<project>.madebycmo.com. Change it later in Strapi.",
+      "secret": false
+    },
+    {
       "name": "STORAGE_BUCKET",
       "description": "Optional. The public Storage bucket for uploads, default uploads. Create it right after the deploy, before the first upload.",
       "secret": false
@@ -71,7 +82,7 @@
       "Product catalogue or knowledge base served over the API",
       "One CMS for several client websites built by an agency"
     ],
-    "why_built": "People search for how to self-host Strapi because the hosted options get expensive and the self-hosted guides start with a server, Postgres, a process manager, a certificate and somewhere to keep uploaded files. CMO Studio already has HTTPS, Postgres with daily backups and Storage for files, so this template builds Strapi into a container and wires it to all of them. You click Deploy, wait a few minutes while the image is built, create the admin account and start writing content. Your content types live in the repository, so your AI agent can add and change them.",
+    "why_built": "People search for how to self-host Strapi because the hosted options get expensive and the self-hosted guides start with a server, Postgres, a process manager, a certificate and somewhere to keep uploaded files. CMO Studio already has HTTPS, Postgres with daily backups and Storage for files, so this template builds Strapi into a container and wires it to all of them. You click Deploy, wait a few minutes while the image is built, sign in with the login from the project's Variables and start writing content. Your content types live in the repository, so your AI agent can add and change them.",
     "replaces": "A VPS with PM2 and Nginx that you patch yourself; hosted headless CMS plans for small projects.",
     "limitations": "In production Strapi's Content-Type Builder is read-only: content types are made in code (src/api) by your AI agent or on your laptop with npm run develop, then deployed. Uploads go to a public CMO Studio Storage bucket: create it right after the deploy, before the first upload. No email sending is set up.",
     "search_phrases": [
@@ -85,7 +96,7 @@
       "host strapi in europe"
     ],
     "after_deploy": [
-      "Open the project's address plus /admin as soon as the deploy is done and create the admin account at once: the first person who opens it becomes the admin.",
+      "Open the project's address plus /admin and sign in: the email is ADMIN_EMAIL (empty: admin@<project>.madebycmo.com) and the password is in the project's Variables: ADMIN_PASSWORD.",
       "Create a public Storage bucket named uploads for the project before the first upload, so pictures and files go to CMO Studio Storage.",
       "Ask your AI agent to add your content types in src/api and deploy; the new image builds them in."
     ]
@@ -106,6 +117,8 @@
         "TRANSFER_TOKEN_SALT": "Створюється саме під час запуску: сіль для токенів перенесення контенту між проєктами Strapi.",
         "JWT_SECRET": "Створюється саме під час запуску: підписує входи користувачів вашого сайту (Users & Permissions).",
         "ENCRYPTION_KEY": "Створюється саме під час запуску: шифрує API-токени в базі, щоб їх можна було показати знову.",
+        "ADMIN_PASSWORD": "Створюється саме під час запуску: пароль першого адміністратора, якого Strapi створює під час першого старту, щоб ніхто інший не зареєструвався як адміністратор. Пізніше його можна змінити в Strapi.",
+        "ADMIN_EMAIL": "Необов'язково. Email першого адміністратора, що створюється під час першого старту. Порожньо: admin@<проєкт>.madebycmo.com. Пізніше його можна змінити в Strapi.",
         "STORAGE_BUCKET": "Необов'язково. Публічний бакет Storage для завантажень, типово uploads. Створіть його одразу після запуску, до першого завантаження.",
         "PUBLIC_URL": "Необов'язково. Ваша адреса для Strapi, наприклад https://cms.yourcompany.com, коли домен уже додано до проєкту. Порожньо: https://<проєкт>.madebycmo.com."
       }
@@ -125,6 +138,8 @@
         "TRANSFER_TOKEN_SALT": "Lages for deg ved publisering: salt for overføringstokener (flytte innhold mellom Strapi-prosjekter).",
         "JWT_SECRET": "Lages for deg ved publisering: signerer innlogginger for brukerne av nettstedet ditt (Users & Permissions).",
         "ENCRYPTION_KEY": "Lages for deg ved publisering: krypterer API-tokener i databasen slik at de kan vises igjen.",
+        "ADMIN_PASSWORD": "Lages for deg ved publisering: passordet til den første administratoren, som Strapi lager ved første oppstart, slik at ingen andre kan registrere seg som administrator. Du kan endre det senere i Strapi.",
+        "ADMIN_EMAIL": "Valgfritt. E-posten til den første administratoren, som lages ved første oppstart. Tom: admin@<prosjekt>.madebycmo.com. Du kan endre den senere i Strapi.",
         "STORAGE_BUCKET": "Valgfritt. Den offentlige Storage-bøtta for opplastinger, standard uploads. Lag den rett etter publisering, før første opplasting.",
         "PUBLIC_URL": "Valgfritt. Din egen adresse for Strapi, f.eks. https://cms.yourcompany.com, når domenet er lagt til prosjektet. Tom: https://<prosjekt>.madebycmo.com."
       }
